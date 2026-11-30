@@ -4,12 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\Character;
 use App\Models\CharacterGoal;
-use Illuminate\Database\Eloquent\LazyLoadingViolationException;
+use Illuminate\Database\LazyLoadingViolationException;
 use Illuminate\Database\Eloquent\MassAssignmentException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** @test */
+
 class EloquentStrictModeTest extends TestCase
 {
     use RefreshDatabase;
