@@ -165,97 +165,97 @@
         </div>
 
 
-            <!-- Player Goal -->
-            <div class="flex flex-col">
-                <label class="font-bold mb-1 text-pink-200" for="player_goal">Player Goal</label>
-                <input type="text" name="player_goal" id="player_goal" required value="{{ old('player_goal') }}"
-                    class="p-2 rounded border border-pink-600 dark:border-black bg-pink-100 dark:bg-pink-400">
-                <x-input-error :messages="$errors->get('player_goal')" class="mt-1" />
+        <!-- Player Goal -->
+        <div class="flex flex-col">
+            <label class="font-bold mb-1 text-pink-200" for="player_goal">Player Goal</label>
+            <input type="text" name="player_goal" id="player_goal" required value="{{ old('player_goal') }}"
+                class="p-2 rounded border border-pink-600 dark:border-black bg-pink-100 dark:bg-pink-400">
+            <x-input-error :messages="$errors->get('player_goal')" class="mt-1" />
+        </div>
+
+        <!-- Character Goal -->
+        <div class="flex flex-col gap-2">
+
+            <label class="font-bold text-pink-200" for="character_goal_id">
+                Character Goal
+            </label>
+
+            <div class="flex items-center gap-4">
+                <select name="character_goal_id" id="character_goal_id" required
+                    class="flex-1 p-2 rounded border border-pink-600 dark:border-black
+                    bg-pink-100 dark:bg-pink-400 disabled:bg-gray-300 disabled:text-gray-500
+                    disabled:cursor-not-allowed disabled:border-gray-400">
+                    <option value="">Select Character Goal</option>
+                    @foreach($characterGoals as $goal)
+                    <option value="{{ $goal->id }}" @selected(old('character_goal_id')==$goal->id)>
+                        {{ $goal->name }} — {{ Str::limit($goal->description, 80) }}
+                    </option>
+                    @endforeach
+                </select>
+
+                <button
+                    type="button"
+                    id="new_goal"
+                    class="whitespace-nowrap bg-rose-500 dark:bg-rose-500 text-black
+                py-2 px-4 rounded hover:bg-pink-200 transition">
+                    Add new goal
+                </button>
+            </div>
+                <x-input-error :messages="$errors->get('character_goal_id')" class="mt-1" />
+
+            <!--New Goal Form-->
+            <div
+                id="new_goal_form"
+                class="hidden mt-4 flex flex-col gap-4">
+                <div class="flex flex-col gap-1">
+                    <label class="text-sm font-bold text-pink-200">
+                        New Goal Name
+                    </label>
+
+                    <input
+                        type="text"
+                        name="new_goal_name"
+                        value="{{ old('new_goal_name') }}"
+                        placeholder="e.g. Become the ultimate tactician"
+                        class="p-2 rounded border border-pink-600
+                bg-pink-400 dark:bg-pink-400">
+                </div>
+
+                <div class="flex flex-col gap-1">
+                    <label class="text-sm font-bold text-pink-200">
+                        Goal Description
+                    </label>
+
+                    <textarea
+                        name="new_goal_description"
+                        placeholder="Describe the character’s long-term goal..."
+                        rows="3"
+                        class="p-2 rounded border border-pink-600
+                bg-pink-400 dark:bg-pink-400">{{ old('new_goal_description') }}</textarea>
+                </div>
+
+                <x-input-error :messages="$errors->get('new_goal_name')" class="mt-1" />
+
+                <x-input-error :messages="$errors->get('new_goal_description')" class="mt-1" />
             </div>
 
-            <!-- Character Goal -->
-            <div class="flex flex-col gap-2">
 
-                <label class="font-bold text-pink-200" for="character_goal_id">
-                    Character Goal
-                </label>
+            <!-- Password -->
+            <div class="flex flex-col">
+                <label class="font-bold mb-1 text-red-400" for="password">Password (Optional)</label>
+                <input type="password" name="password" id="password" minlength="3"
+                    placeholder="Protect this character (optional)"
+                    class="p-2 rounded border border-red-950 dark:border-black bg-red-500 dark:bg-red-700">
+                <p id="passwordError" class="text-gray-800  text-sm mt-1"> Password must be at least 3
+                    characters</p>
 
-                <div class="flex items-center gap-4">
-                    <select name="character_goal_id" id="character_goal_id" required
-                        class="flex-1 p-2 rounded border border-pink-600 dark:border-black
-                       bg-pink-100 dark:bg-pink-400 disabled:bg-gray-300 disabled:text-gray-500
-                        disabled:cursor-not-allowed disabled:border-gray-400">
-                        <option value="">Select Character Goal</option>
-                        @foreach($characterGoals as $goal)
-                        <option value="{{ $goal->id }}" @selected(old('character_goal_id')==$goal->id)>
-                            {{ $goal->name }} — {{ Str::limit($goal->description, 80) }}
-                        </option>
-                        @endforeach
-                    </select>
+                <x-input-error :messages="$errors->get('password')" class="mt-1" />
+            </div>
 
-                    <button
-                        type="button"
-                        id="new_goal"
-                        class="whitespace-nowrap bg-rose-500 dark:bg-rose-500 text-black
-                   py-2 px-4 rounded hover:bg-pink-200 transition">
-                        Add new goal
-                    </button>
-                </div>
-                    <x-input-error :messages="$errors->get('character_goal_id')" class="mt-1" />
-
-                <!--New Goal Form-->
-                <div
-                    id="new_goal_form"
-                    class="hidden mt-4 flex flex-col gap-4">
-                    <div class="flex flex-col gap-1">
-                        <label class="text-sm font-bold text-pink-200">
-                            New Goal Name
-                        </label>
-
-                        <input
-                            type="text"
-                            name="new_goal_name"
-                            value="{{ old('new_goal_name') }}"
-                            placeholder="e.g. Become the ultimate tactician"
-                            class="p-2 rounded border border-pink-600
-                    bg-pink-400 dark:bg-pink-400">
-                    </div>
-
-                    <div class="flex flex-col gap-1">
-                        <label class="text-sm font-bold text-pink-200">
-                            Goal Description
-                        </label>
-
-                        <textarea
-                            name="new_goal_description"
-                            placeholder="Describe the character’s long-term goal..."
-                            rows="3"
-                            class="p-2 rounded border border-pink-600
-                    bg-pink-400 dark:bg-pink-400">{{ old('new_goal_description') }}</textarea>
-                    </div>
-
-                    <x-input-error :messages="$errors->get('new_goal_name')" class="mt-1" />
-
-                    <x-input-error :messages="$errors->get('new_goal_description')" class="mt-1" />
-                </div>
-
-
-                <!-- Password -->
-                <div class="flex flex-col">
-                    <label class="font-bold mb-1 text-red-400" for="password">Password (Optional)</label>
-                    <input type="password" name="password" id="password" minlength="3"
-                        placeholder="Protect this character (optional)"
-                        class="p-2 rounded border border-red-950 dark:border-black bg-red-500 dark:bg-red-700">
-                    <p id="passwordError" class="text-gray-800  text-sm mt-1"> Password must be at least 3
-                        characters</p>
-
-                    <x-input-error :messages="$errors->get('password')" class="mt-1" />
-                </div>
-
-                <button type="submit"
-                    class="bg-pink-600 dark:bg-pink-700 text-white font-bold py-2 px-4 rounded hover:bg-pink-700 dark:hover:bg-pink-400 mt-4">
-                    Save Character
-                </button>
+            <button type="submit"
+                class="bg-pink-600 dark:bg-pink-700 text-white font-bold py-2 px-4 rounded hover:bg-pink-700 dark:hover:bg-pink-400 mt-4">
+                Save Character
+            </button>
             </div>
     </form>
 
