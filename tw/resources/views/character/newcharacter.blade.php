@@ -9,11 +9,24 @@
     <form action="{{ route('character.store') }}" method="POST" class="flex flex-col space-y-4">
         @csrf
 
+        <!-- Error Handling -->
+        @if ($errors->any())
+        <div class="p-3 rounded bg-red-100 text-red-800 border border-red-400" role="alert">
+            <p class="font-bold">Please fix the following:</p>
+            <ul class="list-disc pl-5">
+                @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+        @endif
+
         <!-- Name -->
         <div class="flex-1 flex-col">
             <label class="font-bold mb-1 text-pink-200" for="name">Name</label>
-            <input type="text" name="name" id="name" required
+            <input type="text" name="name" id="name" required value="{{ old('name') }}"
                 class="p-2 rounded border border-pink-600 dark:border-black bg-pink-100 dark:bg-pink-400">
+            <x-input-error :messages="$errors->get('name')" class="mt-1" />
         </div>
 
         <!-- Dere Type, Number -->
@@ -24,9 +37,10 @@
                     class="p-2 rounded border border-pink-600 dark:border-black bg-pink-400">
                     <option value="">Select Dere Type</option>
                     @foreach($deretypes as $dere)
-                    <option value="{{ $dere->id }}">{{ $dere->name }}</option>
+                    <option value="{{ $dere->id }}" @selected(old('dere_type_id')==$dere->id)>{{ $dere->name }}</option>
                     @endforeach
                 </select>
+                <x-input-error :messages="$errors->get('dere_type_id')" class="mt-1" />
             </div>
 
             <div class="flex flex-col">
@@ -35,11 +49,12 @@
                     <select name="number" id="number" required
                         class="p-2 rounded border border-pink-600 dark:border-black bg-pink-100 dark:bg-pink-400">
                         @for($i = 2; $i <= 5; $i++)
-                            <option value="{{ $i }}">{{ $i }}</option>
+                            <option value="{{ $i }}" @selected(old('number', 2)==$i)>{{ $i }}</option>
                             @endfor
                     </select>
                     <span id="labelDisplay" class="text-pink-100 hidden"></span>
                 </div>
+                <x-input-error :messages="$errors->get('number')" class="mt-1" />
             </div>
         </div>
 
@@ -55,7 +70,7 @@
                     <input
                         type="color"
                         id="hair_color_picker"
-                        value="#000000"
+                        value="{{ old('hair_color_hex', '#000000') }}"
                         class="w-16 h-10 rounded cursor-pointer border border-pink-600">
 
                     <!-- HEX Input -->
@@ -63,11 +78,14 @@
                         type="text"
                         id="hair_color_hex"
                         name="hair_color_hex"
-                        value="#000000"
+                        value="{{ old('hair_color_hex', '#000000') }}"
                         maxlength="7"
                         placeholder="#000000"
+                        pattern="#[0-9A-Fa-f]{6}"
+                        title="Use a hex color like #ff66cc"
                         class="p-2 rounded border bg-pink-100 w-32">
                 </div>
+                <x-input-error :messages="$errors->get('hair_color_hex')" class="mt-1" />
             </div>
 
             <div class="flex flex-col">
@@ -80,7 +98,7 @@
                     <input
                         type="color"
                         id="eye_color_picker"
-                        value="#3366ff"
+                        value="{{ old('eye_color_hex', '#3366ff') }}"
                         class="w-16 h-10 rounded cursor-pointer border border-pink-600">
 
                     <!-- HEX Input -->
@@ -88,11 +106,14 @@
                         type="text"
                         id="eye_color_hex"
                         name="eye_color_hex"
-                        value="#3366ff"
+                        value="{{ old('eye_color_hex', '#3366ff') }}"
                         maxlength="7"
                         placeholder="#3366ff"
+                        pattern="#[0-9A-Fa-f]{6}"
+                        title="Use a hex color like #ff66cc"
                         class="p-2 rounded border bg-pink-100 w-32">
                 </div>
+                <x-input-error :messages="$errors->get('eye_color_hex')" class="mt-1" />
             </div>
 
 
@@ -105,22 +126,24 @@
                     class="p-2 border rounded w-32 text-center border-pink-600 dark:border-black bg-pink-100 dark:bg-pink-400 "
                     min="120"
                     max="210"
-                    value="150">
+                    value="{{ old('height', '150') }}">
+                <x-input-error :messages="$errors->get('height')" class="mt-1" />
             </div>
         </div>
 
         <!-- Height,Weapon -->
         <div class="flex flex-row flex-wrap gap-6 items-end">
             <div class="flex flex-col gap-2">
-                <label class="font-bold mb-1 text-pink-200" for="eye_color_id">Tacticool Weapon</label>
+                <label class="font-bold mb-1 text-pink-200" for="weapon">Tacticool Weapon</label>
                 <select name="weapon_id" id="weapon" required
                     class="p-2 rounded border border-pink-600 dark:border-black bg-pink-100 dark:bg-pink-400 disabled:bg-gray-300 disabled:text-gray-500
            disabled:cursor-not-allowed disabled:border-gray-400">
                     <option value="">Select Weapon</option>
                     @foreach($weapons as $weapon)
-                    <option value="{{ $weapon->id }}">{{ $weapon->name }}</option>
+                    <option value="{{ $weapon->id }}" @selected(old('weapon_id')==$weapon->id)>{{ $weapon->name }}</option>
                     @endforeach
                 </select>
+                <x-input-error :messages="$errors->get('weapon_id')" class="mt-1" />
                 <button
                     type="button"
                     id="new_weapon"
@@ -134,18 +157,20 @@
                 <input
                     type="text"
                     name="new_weapon_name"
+                    value="{{ old('new_weapon_name') }}"
                     placeholder="Weapon name"
                     class="p-2 rounded border border-pink-600 bg-pink-400 dark:bg-pink-400">
+                <x-input-error :messages="$errors->get('new_weapon_name')" class="mt-1" />
             </div>
-
         </div>
 
 
         <!-- Player Goal -->
         <div class="flex flex-col">
             <label class="font-bold mb-1 text-pink-200" for="player_goal">Player Goal</label>
-            <input type="text" name="player_goal" id="player_goal" required
+            <input type="text" name="player_goal" id="player_goal" required value="{{ old('player_goal') }}"
                 class="p-2 rounded border border-pink-600 dark:border-black bg-pink-100 dark:bg-pink-400">
+            <x-input-error :messages="$errors->get('player_goal')" class="mt-1" />
         </div>
 
         <!-- Character Goal -->
@@ -158,11 +183,11 @@
             <div class="flex items-center gap-4">
                 <select name="character_goal_id" id="character_goal_id" required
                     class="flex-1 p-2 rounded border border-pink-600 dark:border-black
-                       bg-pink-100 dark:bg-pink-400 disabled:bg-gray-300 disabled:text-gray-500
-           disabled:cursor-not-allowed disabled:border-gray-400">
+                    bg-pink-100 dark:bg-pink-400 disabled:bg-gray-300 disabled:text-gray-500
+                    disabled:cursor-not-allowed disabled:border-gray-400">
                     <option value="">Select Character Goal</option>
                     @foreach($characterGoals as $goal)
-                    <option value="{{ $goal->id }}">
+                    <option value="{{ $goal->id }}" @selected(old('character_goal_id')==$goal->id)>
                         {{ $goal->name }} — {{ Str::limit($goal->description, 80) }}
                     </option>
                     @endforeach
@@ -172,10 +197,11 @@
                     type="button"
                     id="new_goal"
                     class="whitespace-nowrap bg-rose-500 dark:bg-rose-500 text-black
-                   py-2 px-4 rounded hover:bg-pink-200 transition">
+                py-2 px-4 rounded hover:bg-pink-200 transition">
                     Add new goal
                 </button>
             </div>
+                <x-input-error :messages="$errors->get('character_goal_id')" class="mt-1" />
 
             <!--New Goal Form-->
             <div
@@ -189,9 +215,10 @@
                     <input
                         type="text"
                         name="new_goal_name"
+                        value="{{ old('new_goal_name') }}"
                         placeholder="e.g. Become the ultimate tactician"
                         class="p-2 rounded border border-pink-600
-                   bg-pink-400 dark:bg-pink-400">
+                bg-pink-400 dark:bg-pink-400">
                 </div>
 
                 <div class="flex flex-col gap-1">
@@ -204,27 +231,32 @@
                         placeholder="Describe the character’s long-term goal..."
                         rows="3"
                         class="p-2 rounded border border-pink-600
-                   bg-pink-400 dark:bg-pink-400"></textarea>
+                bg-pink-400 dark:bg-pink-400">{{ old('new_goal_description') }}</textarea>
                 </div>
 
+                <x-input-error :messages="$errors->get('new_goal_name')" class="mt-1" />
+
+                <x-input-error :messages="$errors->get('new_goal_description')" class="mt-1" />
             </div>
 
 
             <!-- Password -->
             <div class="flex flex-col">
                 <label class="font-bold mb-1 text-red-400" for="password">Password (Optional)</label>
-                <input type="password" name="password" id="password"
+                <input type="password" name="password" id="password" minlength="3"
                     placeholder="Protect this character (optional)"
                     class="p-2 rounded border border-red-950 dark:border-black bg-red-500 dark:bg-red-700">
                 <p id="passwordError" class="text-gray-800  text-sm mt-1"> Password must be at least 3
                     characters</p>
+
+                <x-input-error :messages="$errors->get('password')" class="mt-1" />
             </div>
 
             <button type="submit"
                 class="bg-pink-600 dark:bg-pink-700 text-white font-bold py-2 px-4 rounded hover:bg-pink-700 dark:hover:bg-pink-400 mt-4">
                 Save Character
             </button>
-        </div>
+            </div>
     </form>
 
     <div>
@@ -353,6 +385,9 @@
         newGoalDesc.value = '';
         goalSelect.disabled = false;
     });
+    if (newGoalName.value || newGoalDesc.value) {
+        newGoalBtn.click();
+    }
 </script>
 <script>
     const weaponSelect = document.getElementById('weapon');
@@ -377,6 +412,9 @@
         newWeaponInput.value = '';
         weaponSelect.disabled = false;
     });
+    if (newWeaponInput.value) {
+        newWeaponButton.click();
+    }
 </script>
 
 @endsection

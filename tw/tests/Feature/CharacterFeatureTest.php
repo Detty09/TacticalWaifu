@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use PHPUnit\Framework\Attributes\Test;
 use App\Models\Character;
 use App\Models\CharacterGoal;
 use App\Models\DereType;
@@ -14,7 +15,7 @@ class CharacterFeatureTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** @test */
+    #[Test]
     public function user_can_create_a_character()
     {
         $dereType = DereType::factory()->create();
@@ -43,7 +44,7 @@ class CharacterFeatureTest extends TestCase
         ]);
     }
 
-    /** @test */
+    #[Test]
     public function user_can_create_a_character_with_new_weapon_and_goal()
     {
         $response = $this->post(route('character.store'), [
@@ -64,7 +65,7 @@ class CharacterFeatureTest extends TestCase
         $this->assertDatabaseHas('character_goals', ['name' => 'Save the World', 'description' => 'Epic goal description',]);
     }
 
-    /** @test */
+    #[Test]
     public function name_is_required()
     {
         $response = $this->post(route('character.store'), []);
@@ -72,7 +73,7 @@ class CharacterFeatureTest extends TestCase
         $response->assertSessionHasErrors('name');
     }
 
-    /** @test */
+    #[Test]
     public function height_must_be_between_120_and_210()
     {
         $dereType = DereType::factory()->create();
@@ -92,7 +93,7 @@ class CharacterFeatureTest extends TestCase
         $response->assertSessionHasErrors('height');
     }
 
-    /** @test */
+    #[Test]
     public function character_can_be_found_by_uuid()
     {
         $character = Character::factory()->create();
@@ -103,7 +104,7 @@ class CharacterFeatureTest extends TestCase
         $response->assertRedirect(route('character.show', $character->uuid));
     }
 
-    /** @test */
+    #[Test]
     public function protected_character_requires_password()
     {
         $character = Character::factory()->create([
@@ -117,7 +118,7 @@ class CharacterFeatureTest extends TestCase
         $response->assertSessionHas('error');
     }
 
-    /** @test */
+    #[Test]
     public function user_can_create_a_password_protected_character(): void
     {
         $response = $this->post(route('character.store'), [
@@ -136,14 +137,14 @@ class CharacterFeatureTest extends TestCase
         $this->assertTrue(Hash::check('secret123', $character->access_password));
     }
 
-    /** @test */
+    #[Test]
     public function cannot_create_character_without_required_fields(): void
     {
         $response = $this->post(route('character.store'), []);
         $response->assertSessionHasErrors(['name', 'dere_type_id', 'number', 'height', 'player_goal']);
     }
 
-    /** @test */
+    #[Test]
     public function character_pdf_can_be_generated(): void
     {
         $character = Character::factory()->create();
@@ -152,7 +153,7 @@ class CharacterFeatureTest extends TestCase
         $response->assertHeader('content-type', 'application/pdf');
     }
 
-    /** @test */
+    #[Test]
     public function test_new_goal_requires_a_description(): void
     {
         $response = $this->post(route('character.store'), [
@@ -168,7 +169,7 @@ class CharacterFeatureTest extends TestCase
         $response->assertSessionHasErrors('new_goal_description');
     }
 
-    /** @test */
+    #[Test]
     public function test_new_goal_is_normalised(): void
     {
         $this->post(route('character.store'), [
@@ -188,7 +189,7 @@ class CharacterFeatureTest extends TestCase
         ]);
     }
 
-    /** @test */
+    #[Test]
     public function test_create_page_lists_goal_name_and_description(): void
     {
         CharacterGoal::factory()->create([
@@ -199,5 +200,31 @@ class CharacterFeatureTest extends TestCase
         $this->get(route('character.new'))
             ->assertOk()
             ->assertSee('Save the world — Epic goal');
+    }
+
+    #[Test]
+    public function test_failed_validation_redirects_back_with_errors_and_input(): void
+    {
+        $response = $this->from(route('character.new'))->post(route('character.store'), [
+            'name' => 'Amara',
+            'hair_color_hex' => '#zzz',
+            'password' => 'secret123',
+        ]);
+
+        $response->assertRedirect(route('character.new'));
+        $response->assertSessionHasErrors('hair_color_hex');
+        $response->assertSessionHasInput('name', 'Amara');
+        $this->assertNull(session()->getOldInput('password'));
+    }
+
+    #[Test]
+    public function test_form_shows_old_input_and_errors_after_failed_validation(): void
+    {
+        $this->followingRedirects()
+            ->from(route('character.new'))
+            ->post(route('character.store'), ['name' => 'Amara', 'hair_color_hex' => '#zzz'])
+            ->assertOk()
+            ->assertSee('value="Amara"', false)
+            ->assertSee('Please fix the following');
     }
 }
