@@ -32,8 +32,8 @@
         <input type="password" id="password" name="password" placeholder="Enter Password (optional)"
             class="p-2 rounded border border-pink-300 dark:border-pink-700 bg-pink-200">
 
-        <button type="submit"
-            class="bg-pink-700 dark:hover:bg-pink-200 text-white font-bold py-2 px-2 rounded hover:bg-pink-200">
+        <button type="submit" id="findSubmit"
+            class="bg-pink-700 dark:hover:bg-pink-200 text-white font-bold py-2 px-2 rounded hover:bg-pink-200 disabled:opacity-50 disabled:cursor-not-allowed">
             Find Character
         </button>
     </form>
@@ -46,6 +46,8 @@
     const errorMsg = document.getElementById('errorMsg');
     const findButton = document.getElementById('findButton');
     const finderDiv = document.getElementById('finder');
+    const submitButton = document.getElementById('findSubmit');
+    let countdownTimer = null;
 
     findButton.addEventListener('click', () => {
         finderDiv.classList.toggle('hidden');
@@ -84,6 +86,17 @@
                     return;
                 }
 
+                if (response.status === 429) {
+                    const seconds = parseInt(response.headers.get('Retry-After'), 10);
+
+                    if (seconds > 0) {
+                        startCountdown(seconds);
+                    } else {
+                        showError('Too many attempts. Please wait a minute and try again.');
+                    }
+                    return;
+                }
+
                 const message =
                     data.error ??
                     (data.errors ? Object.values(data.errors).flat()[0] : null) ??
@@ -97,6 +110,30 @@
     function showError(message) {
         errorMsg.textContent = message;
         errorMsg.classList.remove('hidden');
+    }
+
+    function startCountdown(seconds) {
+        clearInterval(countdownTimer);
+
+        const endsAt = Date.now() + seconds * 1000;
+        submitButton.disabled = true;
+
+        const tick = () => {
+            const remaining = Math.ceil((endsAt - Date.now()) / 1000);
+
+            if (remaining <= 0) {
+                clearInterval(countdownTimer);
+                countdownTimer = null;
+                submitButton.disabled = false;
+                errorMsg.classList.add('hidden');
+                return;
+            }
+
+            showError(`Too many attempts. Please try again in ${remaining} second${remaining === 1 ? '' : 's'}.`);
+        };
+
+        tick();
+        countdownTimer = setInterval(tick, 1000);
     }
 </script>
 @endsection

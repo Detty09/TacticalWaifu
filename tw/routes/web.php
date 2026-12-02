@@ -18,6 +18,7 @@ Route::post('/character', [CharacterController::class, 'store'])
     ->name('character.store');
 
 Route::post('/character/find', [CharacterController::class, 'find'])
+    ->middleware('throttle:character-find')
     ->name('character.find');
 
 Route::get('/character/{uuid}/pdf', [CharacterController::class, 'pdf'])
