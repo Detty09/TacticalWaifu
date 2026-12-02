@@ -10,6 +10,7 @@ use App\Models\Weapon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
+use Illuminate\Support\Str;
 
 class CharacterFeatureTest extends TestCase
 {
@@ -226,5 +227,64 @@ class CharacterFeatureTest extends TestCase
             ->assertOk()
             ->assertSee('value="Amara"', false)
             ->assertSee('Please fix the following');
+    }
+
+    #[Test]
+    public function find_returns_404_json_for_unknown_character(): void
+    {
+        $this->postJson(route('character.find'), ['uuid' => (string) Str::uuid()])
+            ->assertNotFound()
+            ->assertJson(['error' => 'Character not found.']);
+    }
+
+    #[Test]
+    public function find_returns_403_json_for_wrong_password(): void
+    {
+        $character = Character::factory()->withPassword('secret')->create();
+
+        $this->postJson(route('character.find'), ['uuid' => $character->uuid, 'password' => 'wrong'])
+            ->assertForbidden()
+            ->assertJson(['error' => 'Password required or incorrect.']);
+    }
+
+    #[Test]
+    public function find_returns_422_json_for_invalid_uuid(): void
+    {
+        $this->postJson(route('character.find'), ['uuid' => 'not-a-uuid'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('uuid');
+    }
+
+    #[Test]
+    public function find_with_correct_password_grants_access(): void
+    {
+        $character = Character::factory()->withPassword('secret')->create();
+
+        $this->postJson(route('character.find'), ['uuid' => $character->uuid, 'password' => 'secret'])
+            ->assertOk()
+            ->assertJson(['redirect' => route('character.show', $character->uuid)]);
+
+        $this->assertTrue(session("character_access.{$character->uuid}"));
+        $this->get(route('character.show', $character->uuid))->assertOk();
+    }
+
+    #[Test]
+    public function creator_can_view_their_password_protected_character(): void
+    {
+        $response = $this->post(route('character.store'), [
+            'name' => 'Bob',
+            'dere_type_id' => DereType::factory()->create()->id,
+            'weapon_id' => Weapon::factory()->create()->id,
+            'character_goal_id' => CharacterGoal::factory()->create()->id,
+            'number' => 2,
+            'height' => 160,
+            'player_goal' => 'Survive',
+            'password' => 'secret123',
+        ]);
+
+        $character = Character::latest('id')->first();
+
+        $response->assertRedirect(route('character.show', $character->uuid));
+        $this->get(route('character.show', $character->uuid))->assertOk();
     }
 }
