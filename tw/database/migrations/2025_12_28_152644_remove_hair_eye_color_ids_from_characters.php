@@ -19,8 +19,8 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('characters', function (Blueprint $table) {
-            $table->foreignId('hair_color_id')->constrained();
-            $table->foreignId('eye_color_id')->constrained();
+            $table->foreignId('hair_color_id')->nullable()->constrained();
+            $table->foreignId('eye_color_id')->nullable()->constrained();
         });
     }
 };
