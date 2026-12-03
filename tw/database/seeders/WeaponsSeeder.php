@@ -14,7 +14,9 @@ class WeaponsSeeder extends Seeder
     {
         $weapons = ['Katana', 'Hammer', 'Desert Eagle', 'AK-47'];
         foreach ($weapons as $weapon) {
-            Weapon::create(['name' => $weapon]);
+            Weapon::firstOrCreate(['name' => $weapon])
+                ->forceFill(['is_official' => true])
+                ->save();
         }
     }
 }

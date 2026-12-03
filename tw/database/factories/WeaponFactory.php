@@ -13,6 +13,7 @@ class WeaponFactory extends Factory
     {
         return [
             'name' => $this->faker->unique()->word(),
+            'is_official' => true,
         ];
     }
 }

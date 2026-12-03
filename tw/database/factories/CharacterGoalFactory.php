@@ -14,6 +14,7 @@ class CharacterGoalFactory extends Factory
         return [
             'name'        => $this->faker->words(3, true),
             'description' => $this->faker->sentence(),
+            'is_official' => true,
         ];
     }
 }

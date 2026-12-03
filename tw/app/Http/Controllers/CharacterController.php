@@ -28,9 +28,9 @@ class CharacterController extends Controller
             'deretypes' => DereType::all(),
             'hairColors' => HairColor::all(),
             'eyeColors' => EyeColor::all(),
-            'characterGoals' => CharacterGoal::all(),
+            'characterGoals' => CharacterGoal::official()->get(),
             'items' => Item::all(),
-            'weapons' => Weapon::all(),
+            'weapons' => Weapon::official()->get(),
         ]);
     }
 
