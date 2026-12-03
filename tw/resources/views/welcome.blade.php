@@ -47,6 +47,7 @@
     const findButton = document.getElementById('findButton');
     const finderDiv = document.getElementById('finder');
     const submitButton = document.getElementById('findSubmit');
+    const submitLabel = submitButton.textContent.trim();
     let countdownTimer = null;
 
     findButton.addEventListener('click', () => {
@@ -63,6 +64,9 @@
             errorMsg.classList.remove('hidden');
             return;
         }
+
+        submitButton.disabled = true;
+        submitButton.textContent = 'Searching…';
 
         fetch(form.action, {
                 method: 'POST',
@@ -104,7 +108,13 @@
 
                 showError(message);
             })
-            .catch(() => showError('Network error. Please try again.'));
+            .catch(() => showError('Network error. Please try again.'))
+            .finally(() => {
+                submitButton.textContent = submitLabel;
+                if (!countdownTimer) {
+                    submitButton.disabled = false;
+                }
+            });
     });
 
     function showError(message) {
