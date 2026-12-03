@@ -15,6 +15,7 @@ Route::get('/new', [CharacterController::class, 'create'])
     ->name('character.new');
 
 Route::post('/character', [CharacterController::class, 'store'])
+    ->middleware('throttle:character-store')
     ->name('character.store');
 
 Route::post('/character/find', [CharacterController::class, 'find'])
