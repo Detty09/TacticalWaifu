@@ -201,7 +201,7 @@
                     Add new goal
                 </button>
             </div>
-                <x-input-error :messages="$errors->get('character_goal_id')" class="mt-1" />
+            <x-input-error :messages="$errors->get('character_goal_id')" class="mt-1" />
 
             <!--New Goal Form-->
             <div
@@ -256,7 +256,7 @@
                 class="bg-pink-600 dark:bg-pink-700 text-white font-bold py-2 px-4 rounded hover:bg-pink-700 dark:hover:bg-pink-400 mt-4">
                 Save Character
             </button>
-            </div>
+        </div>
     </form>
 
     <div>
@@ -301,16 +301,11 @@
 
 
 <script>
-    const heightSlider = document.getElementById('height');
-    const heightValue = document.getElementById('heightValue');
-    heightSlider.addEventListener('input', () => {
-        heightValue.textContent = heightSlider.value;
-    });
-
     const heightInput = document.getElementById('height');
 
     heightInput.addEventListener('blur', () => {
-        let value = parseInt(heightInput.value);
+        const value = parseInt(heightInput.value, 10);
+
         if (isNaN(value)) {
             heightInput.value = 150;
         } else if (value < 120) {
@@ -325,7 +320,7 @@
     const labelDisplay = document.getElementById('labelDisplay');
 
     function updateLabel() {
-        const value = parseInt(numberSelect.value);
+            const value = parseInt(numberSelect.value, 10);
         switch (value) {
             case 2:
                 labelDisplay.textContent = "Waifu!";
