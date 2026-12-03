@@ -31,5 +31,12 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perMinute(5)->by('find-uuid:' . $request->input('uuid') . '|' . $request->ip()),
             ];
         });
+
+        RateLimiter::for('character-store', function (Request $request) {
+            return [
+                Limit::perMinute(5)->by('store-minute:' . $request->ip()),
+                Limit::perHour(20)->by('store-hour:' . $request->ip()),
+            ];
+        });
     }
 }

@@ -77,8 +77,6 @@ class StoreCharacterRequest extends FormRequest
             'player_goal' => 'required|string|max:255',
 
             'password' => 'nullable|string|min:3|max:255',
-
-            'manual_items' => 'nullable|string',
         ];
     }
 

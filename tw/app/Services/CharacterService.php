@@ -82,24 +82,6 @@ class CharacterService
 
         $character->items()->attach($defaultItems);
 
-        /*
-         Manual Items
-        */
-
-        $manualItems = collect(
-            explode("\n", $data['manual_items'] ?? '')
-        )
-            ->map(fn ($item) => trim($item))
-            ->filter();
-
-        foreach ($manualItems as $itemName) {
-            $item = Item::firstOrCreate([
-                'name' => $itemName,
-            ]);
-
-            $character->items()->attach($item->id);
-        }
-
         return $character;
     }
 }
