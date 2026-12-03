@@ -22,9 +22,11 @@ class CharacterGoalsSeeder extends Seeder
         ];
         foreach ($goals as $goal) {
             CharacterGoal::updateOrCreate(
-                ['name' => $goal['name']],                
-                ['description' => $goal['description']],  
-            );
+                ['name' => $goal['name']],
+                ['description' => $goal['description']],
+            )
+                ->forceFill(['is_official' => true])
+                ->save();
         }
     }
 }
