@@ -20,7 +20,9 @@ return Application::configure(basePath: dirname(__DIR__))
             if (! $request->expectsJson()) {
                 $seconds = $e->getHeaders()['Retry-After'] ?? 60;
 
-                return back()->with('error', "Too many attempts. Please try again in {$seconds} seconds.");
+                return back()
+                    ->withInput($request->except('password'))
+                    ->with('error', "Too many attempts. Please try again in {$seconds} seconds.");
             }
         });
     })->create();

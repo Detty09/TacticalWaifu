@@ -10,6 +10,12 @@
         @csrf
 
         <!-- Error Handling -->
+        @if (session('error'))
+        <p class="p-3 rounded bg-red-100 text-red-800 border border-red-400 font-bold" role="alert">
+            {{ session('error') }}
+        </p>
+        @endif
+
         @if ($errors->any())
         <div class="p-3 rounded bg-red-100 text-red-800 border border-red-400" role="alert">
             <p class="font-bold">Please fix the following:</p>
