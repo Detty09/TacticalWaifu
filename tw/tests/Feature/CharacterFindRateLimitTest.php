@@ -51,6 +51,6 @@ class CharacterFindRateLimitTest extends TestCase
 
         $this->from('/')->post(route('character.find'), ['uuid' => $character->uuid, 'password' => 'wrong'])
             ->assertRedirect('/')
-            ->assertSessionHas('error', 'Too many attempts. Please wait a minute and try again.');
+            ->assertSessionHas('error', fn (string $message) => str_starts_with($message, 'Too many attempts. Please try again in'));
     }
 }
