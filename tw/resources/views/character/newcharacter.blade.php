@@ -320,7 +320,7 @@
     const labelDisplay = document.getElementById('labelDisplay');
 
     function updateLabel() {
-            const value = parseInt(numberSelect.value, 10);
+        const value = parseInt(numberSelect.value, 10);
         switch (value) {
             case 2:
                 labelDisplay.textContent = "Waifu!";
