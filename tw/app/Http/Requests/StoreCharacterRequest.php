@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreCharacterRequest extends FormRequest
 {
@@ -26,7 +27,7 @@ class StoreCharacterRequest extends FormRequest
 
             'weapon_id' => [
                 'nullable',
-                'exists:weapons,id',
+                Rule::exists('weapons', 'id')->where('is_official', true),
                 'required_without:new_weapon_name',
             ],
 
@@ -39,7 +40,7 @@ class StoreCharacterRequest extends FormRequest
 
             'character_goal_id' => [
                 'nullable',
-                'exists:character_goals,id',
+                Rule::exists('character_goals', 'id')->where('is_official', true),
                 'required_without:new_goal_name',
             ],
 
@@ -99,7 +100,7 @@ class StoreCharacterRequest extends FormRequest
             'new_goal_name.required_without' =>
             'Enter a goal name or select an existing goal.',
 
-            'new_goal_description.required_with' => 
+            'new_goal_description.required_with' =>
             'Describe your new goal.',
         ];
     }
