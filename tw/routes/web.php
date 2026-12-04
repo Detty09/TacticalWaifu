@@ -22,11 +22,11 @@ Route::post('/character/find', [CharacterController::class, 'find'])
     ->middleware('throttle:character-find')
     ->name('character.find');
 
-Route::get('/character/{uuid}/pdf', [CharacterController::class, 'pdf'])
+Route::get('/character/{character}/pdf', [CharacterController::class, 'pdf'])
     ->name('character.pdf');
 
-Route::get('/character/{uuid}/pdf/download', [CharacterController::class, 'pdfDownload'])
+Route::get('/character/{character}/pdf/download', [CharacterController::class, 'pdfDownload'])
     ->name('character.pdf.download');
 
-Route::get('/character/{uuid}', [CharacterController::class, 'show'])
+Route::get('/character/{character}', [CharacterController::class, 'show'])
     ->name('character.show');

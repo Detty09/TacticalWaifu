@@ -26,6 +26,11 @@ class Character extends Model
         'access_password',
     ];
 
+    public function getRouteKeyName(): string
+    {
+        return 'uuid';
+    }
+
     public function dereType()
     {
         return $this->belongsTo(DereType::class);

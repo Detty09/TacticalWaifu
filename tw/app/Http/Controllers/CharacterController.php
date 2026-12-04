@@ -44,7 +44,7 @@ class CharacterController extends Controller
         $accessService->grant($character);
 
         return redirect()
-            ->route('character.show', $character->uuid)
+            ->route('character.show', $character)
             ->with('success', 'Character created successfully!');
     }
 
@@ -66,34 +66,30 @@ class CharacterController extends Controller
             $accessService->grant($character);
         }
 
-        $redirect = route('character.show', $character->uuid);
+        $redirect = route('character.show', $character);
 
         return $request->expectsJson()
             ? response()->json(['redirect' => $redirect])
             : redirect($redirect);
     }
 
-    public function show(string $uuid, CharacterAccessService $accessService)
+    public function show(Character $character, CharacterAccessService $accessService)
     {
-
-        $character = Character::where('uuid', $uuid)->firstOrFail();
         $accessService->authorize($character);
 
         return view('character.charactersheet', compact('character'));
     }
 
-    public function pdf(string $uuid, CharacterAccessService $accessService)
+    public function pdf(Character $character, CharacterAccessService $accessService)
     {
-        $character = Character::where('uuid', $uuid)->firstOrFail();
         $accessService->authorize($character);
 
         return Pdf::loadView('character.pdf', compact('character'))
             ->stream("character-{$character->uuid}.pdf");
     }
 
-    public function pdfDownload(string $uuid, CharacterAccessService $accessService)
+    public function pdfDownload(Character $character, CharacterAccessService $accessService)
     {
-        $character = Character::where('uuid', $uuid)->firstOrFail();
         $accessService->authorize($character);
 
         return Pdf::loadView('character.pdf', compact('character'))
