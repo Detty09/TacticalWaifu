@@ -86,13 +86,13 @@
 
 
         <div class="flex gap-4 mt-8">
-            <a href="{{ route('character.pdf', $character->uuid) }}"
+            <a href="{{ route('character.pdf', $character) }}"
                target="_blank"
                class="px-4 py-2 bg-pink-400 text-black rounded font-bold">
                 View PDF
             </a>
 
-            <a href="{{ route('character.pdf.download', $character->uuid) }}"
+            <a href="{{ route('character.pdf.download', $character) }}"
                class="px-4 py-2 bg-pink-200 text-black rounded font-bold">
                 Download PDF
             </a>
