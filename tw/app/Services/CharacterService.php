@@ -8,80 +8,83 @@ use App\Models\Item;
 use App\Models\Weapon;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
 
 class CharacterService
 {
     public function create(array $data): Character
     {
-        /*
-        Weapon
-        */
+        return DB::transaction(function () use ($data) {
+            /*
+            Weapon
+            */
 
-        $weapon = ! empty($data['new_weapon_name'])
-            ? Weapon::firstOrCreate([
-                'name' => $data['new_weapon_name'],
-            ])
-            : Weapon::findOrFail($data['weapon_id']);
+            $weapon = ! empty($data['new_weapon_name'])
+                ? Weapon::firstOrCreate([
+                    'name' => $data['new_weapon_name'],
+                ])
+                : Weapon::findOrFail($data['weapon_id']);
 
-        /*
-        Goal
-        */
+            /*
+            Goal
+            */
 
-        $goal = ! empty($data['new_goal_name'])
-            ? CharacterGoal::create([
-                'name'        => $data['new_goal_name'],
-                'description' => $data['new_goal_description'],
-            ])
-            : CharacterGoal::findOrFail($data['character_goal_id']);
+            $goal = ! empty($data['new_goal_name'])
+                ? CharacterGoal::create([
+                    'name'        => $data['new_goal_name'],
+                    'description' => $data['new_goal_description'],
+                ])
+                : CharacterGoal::findOrFail($data['character_goal_id']);
 
-        /*
-        Character
-        */
+            /*
+            Character
+            */
 
-        $character = Character::create([
-            'uuid' => Str::uuid(),
+            $character = Character::create([
+                'uuid' => Str::uuid(),
 
-            'name' => $data['name'],
+                'name' => $data['name'],
 
-            'dere_type_id' => $data['dere_type_id'],
+                'dere_type_id' => $data['dere_type_id'],
 
-            'hair_color_hex' => $data['hair_color_hex'] ?? null,
-            'eye_color_hex' => $data['eye_color_hex'] ?? null,
+                'hair_color_hex' => $data['hair_color_hex'] ?? null,
+                'eye_color_hex' => $data['eye_color_hex'] ?? null,
 
-            'character_goal_id' => $goal->id,
+                'character_goal_id' => $goal->id,
 
-            'number' => $data['number'],
+                'number' => $data['number'],
 
-            'height_cm' => $data['height'],
+                'height_cm' => $data['height'],
 
-            'player_goal' => $data['player_goal'],
+                'player_goal' => $data['player_goal'],
 
-            'access_password' => ! empty($data['password'])
-                ? Hash::make($data['password'])
-                : null,
-        ]);
+                'access_password' => ! empty($data['password'])
+                    ? Hash::make($data['password'])
+                    : null,
+            ]);
 
-        /*
-        Weapon Relation
-        */
+            /*
+            Weapon Relation
+            */
 
-        $character->weapons()->attach($weapon->id);
+            $character->weapons()->attach($weapon->id);
 
-        /*
-        Basic Items
-        */
+            /*
+            Basic Items
+            */
 
-        $defaultItems = Item::whereIn('name', [
-            'School uniform',
-            'Flip phone',
-            'High-powdered flashlight',
-            'Hand mirror',
-            'Lipstick',
-            'Booklet',
-        ])->pluck('id');
+            $defaultItems = Item::whereIn('name', [
+                'School uniform',
+                'Flip phone',
+                'High-powdered flashlight',
+                'Hand mirror',
+                'Lipstick',
+                'Booklet',
+            ])->pluck('id');
 
-        $character->items()->attach($defaultItems);
+            $character->items()->attach($defaultItems);
 
-        return $character;
+            return $character;
+        });
     }
 }
